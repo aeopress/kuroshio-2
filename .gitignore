@@ -3,3 +3,9 @@ __pycache__/
 *.pyc
 tools/__pycache__/
 assets/src/
+MODEL_CARD_UNCENSORED_MLX.md
+MODEL_CARD_UNCENSORED_GGUF.md
+assets/kuroshio2-uncensored-hero-dark.png
+assets/kuroshio2-uncensored-hero-light.png
+assets/kuroshio2-uncensored-social-1280x640-dark.png
+assets/kuroshio2-uncensored-social-1280x640-light.png
