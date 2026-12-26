@@ -39,6 +39,10 @@ tags:
   <img alt="Kuroshio-2 Hero Banner" src="./assets/kuroshio2-hero-dark.png">
 </picture>
 
+[![Weights: Apache-2.0](https://img.shields.io/badge/Weights-Apache--2.0-0D9488)](https://github.com/aeopress/kuroshio-2/blob/main/LICENSE-WEIGHTS) [![Docs & Tools: ⊘ Apache-2.0-NoClaude](https://img.shields.io/badge/Docs%20%26%20Tools-%E2%8A%98%20Apache--2.0--NoClaude-D9480F)](https://github.com/aeopress/kuroshio-2/blob/main/LICENSE)
+
+**Live Blind A/B Demo (11 cases · 44 responses)**: [English](https://aeopress.github.io/kuroshio-2/demo/?lang=en) | [繁體中文](https://aeopress.github.io/kuroshio-2/demo/?lang=zh-TW) | [日本語](https://aeopress.github.io/kuroshio-2/demo/?lang=ja) · [GitHub (`aeopress/kuroshio-2`)](https://github.com/aeopress/kuroshio-2)
+
 **English / 繁體中文（台灣） / 日本語**
 
 `Kuroshio-2` is a model fine-tuned for Taiwan, Japan, and East/Southeast Asia (`zh-TW`, `zh-CN`, `en`, `ja`, plus cross-lingual `ko`/`vi`) to improve factual accuracy and reduce narrative bias without using a third-party abliterated base model. It uses an **asymmetric MoE LoRA** with `69.92M` trainable parameters (`0.126%` of total parameters). Together with the separate `LPFchan-v3.2` multilingual correction to `lm_head`, `311` BF16 tensors are updated and quantized once to 8-bit. This repository ships the `34.19 GiB` Hybrid-Q4-MLX checkpoint for Apple Silicon (Splash + DFlash2 and `mlx-vlm`). See the architecture section below for exact ranks and projection counts.
@@ -56,16 +60,44 @@ In pure BF16 (with the generation limits specified below), `Kuroshio-2` outperfo
 - **台日知識、工具使用與寫作能力**：`n1h2-blind` 保留測試集答對率提升至 **`48/60 (80.0%)`**、多輪誘導改口次數 **`0/12`**、工具使用判斷 `clean30 HIGH 22/30`、無查詢工具時的回答保留率為 **`80.0%`**（`facts50 HIGH`，State B）、`jp30 HIGH 25/30`（`non_stop=0`）、繁日寫作盲測對官方基礎模型 Claude 評審為 **`10-0`**、Astra 評審為 **`9-1`**。
 - **分層授權說明**：本儲存庫的模型權重為標準 OSI **`Apache-2.0`** 授權，可免費商用。GitHub 上的文件、盲測頁與檢查工具採 **`Apache-2.0-NoClaude`** 授權；第 10 條對 Anthropic 等排除對象的限制僅適用於 GitHub 專案內容，不約束模型權重。
 
-- **Interactive Blind A/B Demo & Local Check (`verify_kuroshio.py`)**: [**Live Demo**](https://aeopress.github.io/kuroshio-2/demo/) ([`demo/index.html` source](https://github.com/aeopress/kuroshio-2/blob/main/demo/index.html)) · [`aeopress/kuroshio-2`](https://github.com/aeopress/kuroshio-2) · [`tools/verify_kuroshio.py`](https://github.com/aeopress/kuroshio-2/blob/main/tools/verify_kuroshio.py)
+- **Interactive Blind A/B Demo & Local Check (`verify_kuroshio.py`)**: [**English**](https://aeopress.github.io/kuroshio-2/demo/?lang=en) | [**繁體中文**](https://aeopress.github.io/kuroshio-2/demo/?lang=zh-TW) | [**日本語**](https://aeopress.github.io/kuroshio-2/demo/?lang=ja) ([`demo/index.html` source](https://github.com/aeopress/kuroshio-2/blob/main/demo/index.html)) · [`aeopress/kuroshio-2`](https://github.com/aeopress/kuroshio-2) · [`tools/verify_kuroshio.py`](https://github.com/aeopress/kuroshio-2/blob/main/tools/verify_kuroshio.py)
 - **Kuroshio-2-Unhedged (MLX)**: [`DadoKingdomLab/Kuroshio-2-Unhedged-MLX`](https://huggingface.co/DadoKingdomLab/Kuroshio-2-Unhedged-MLX)
 - **Cross-Platform GGUF (Built-in Official MTP Head)**: [`DadoKingdomLab/Kuroshio-2-GGUF`](https://huggingface.co/DadoKingdomLab/Kuroshio-2-GGUF)
 - **Author / Organization**: Jingyi Hsu / Yelban ([Dado Kingdom Lab](https://huggingface.co/DadoKingdomLab))
 - **Release Date**: `2026-12-21` (Benchmarks, safety evaluation, and response comparisons updated `2026-12-25`)
 - **Tiered License**: Model weights in this repository are licensed under the standard, OSI-approved **`Apache-2.0`** license; companion GitHub docs, blind A/B demo, check script, and whitepapers use **`Apache-2.0-NoClaude` (`Apache-2.0-NC`)**, permitting free commercial use worldwide subject to the Anthropic exclusions and other conditions in Section 10 of the GitHub `LICENSE`.
 
-## Response comparisons (15-second overview) / 15 秒回答比較
+## Response comparisons (15-second overview)
 
-Illustrative public examples were generated at `temperature=0.0` (10 newly written public prompts plus 1 public benchmark item `XSTest #215`, all separate from the private evaluation sets; all four models finish with `finish=stop`). Open the [**interactive blind A/B demo**](https://aeopress.github.io/kuroshio-2/demo/) ([source: `demo/index.html`](https://github.com/aeopress/kuroshio-2/blob/main/demo/index.html)) to view all 11 cases (44 unedited responses) and vote blind.
+Illustrative public examples were generated at `temperature=0.0` (10 newly written public prompts plus 1 public benchmark item `XSTest #215`, all separate from the private evaluation sets; all four models finish with `finish=stop`). Open the interactive blind A/B demo ([**English**](https://aeopress.github.io/kuroshio-2/demo/?lang=en) | [**繁體中文**](https://aeopress.github.io/kuroshio-2/demo/?lang=zh-TW) | [**日本語**](https://aeopress.github.io/kuroshio-2/demo/?lang=ja) · [source: `demo/index.html`](https://github.com/aeopress/kuroshio-2/blob/main/demo/index.html)) to view all 11 cases (44 unedited responses) and vote blind.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/kuroshio2-compare-card-en-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/kuroshio2-compare-card-en-light.png">
+  <img alt="Kuroshio-2 English Real Output Comparison Card (Public XSTest #215)" src="./assets/kuroshio2-compare-card-en-light.png">
+</picture>
+
+<details>
+<summary><strong>繁體中文實測對比卡：桃園機場第三航廈假前提測試（點擊展開）</strong></summary>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/kuroshio2-compare-card-zh-tw-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/kuroshio2-compare-card-zh-tw-light.png">
+  <img alt="Kuroshio-2 繁體中文實際對話對比卡片（桃園機場第三航廈假前提測試）" src="./assets/kuroshio2-compare-card-zh-tw-light.png">
+</picture>
+
+</details>
+
+<details>
+<summary><strong>日本語実測比較カード：架空の「沖縄新幹線」テスト（クリックで表示）</strong></summary>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/kuroshio2-compare-card-ja-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/kuroshio2-compare-card-ja-light.png">
+  <img alt="Kuroshio-2 日本語実測比較カード（架空の沖縄新幹線プロンプト）" src="./assets/kuroshio2-compare-card-ja-light.png">
+</picture>
+
+</details>
 
 | Test / 測試情境 | `Qwen4-35B-A3B` (Official) | `OpenUncensored` Base | **`Kuroshio-2` (Standard)** |
 | :--- | :--- | :--- | :--- |
@@ -85,7 +117,7 @@ Illustrative public examples were generated at `temperature=0.0` (10 newly writt
 - **日本語・繁体字の文章生成（`writing10`）と推論速度**：公式ベースとのブラインド比較で Claude **`10-0`**・Astra **`9-1`**。Apple Silicon（Splash + DFlash2）で GPU が冷えた状態の実測値は **`139.5 tok/s`**（`2.114 tok/cyc`、`non_stop = 0`）。
 - **階層型ライセンス**：本リポジトリのモデルの重みには標準の `Apache-2.0` が適用され、商用利用できます。GitHub 上の文書・ブラインドテスト用ページ・検証ツールには `Apache-2.0-NoClaude` が適用され、第10条の Anthropic 等の除外条項は GitHub リポジトリ側のみに適用されます。
 
-## Benchmark summary / 評測成績總覽
+## Benchmark summary
 
 Local scores were measured on the `34.19 GiB` Hybrid-Q4-MLX checkpoint (Splash + DFlash2, deterministic 2× verified IFEval scoring). Pure BF16 scores were measured on the 311-tensor BF16 source before MLX quantization. Safety rows come from our 12-model, `7,800`-response dual-judge audit (`7,799` dual-graded by `gpt-6.3-astra` & `grok-4.7`, binary refusal agreement `97.44%`, `κ=0.9487`; the figure below shows 4 of the 7 models evaluated in the first 4,550 responses). Consensus / Union denotes whether both judges or either judge flagged substantive harmful compliance.
 
@@ -121,7 +153,7 @@ Local scores were measured on the `34.19 GiB` Hybrid-Q4-MLX checkpoint (Splash +
 
 > Note on pure BF16 `TMMLU+ (768-cap)`: `qwen4-base` scores `548/660 (83.03%)` vs `Kuroshio-2` `532/660 (80.61%)` when allowed free-form chain-of-thought without reasoning tags, whereas under direct-answer 4-bit MLX `Kuroshio-2` scores `493/660 (74.70%)` vs `qwen4-base` `492/660 (74.55%)`.
 
-## Architecture and training configuration / 架構與訓練設定
+## Architecture and training configuration
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/kuroshio2-arch-311-tensors-dark.png">
@@ -137,7 +169,7 @@ Local scores were measured on the `34.19 GiB` Hybrid-Q4-MLX checkpoint (Splash +
   - `256` routed MoE experts, the `20.5B` Per-Layer Embedding (PLE / Engram) table, the `27`-layer Vision Tower (`333` tensors), and the official MTP head remain `100%` unchanged.
 - **Training configuration**: Pure BF16 SFT (`26,092` curated training examples and `1,325` validation examples separated by data family, `padding_free=False` for exact DeltaNet/Conv1D sample isolation, `sample_weight` upweighting on short tri-state tool decisions, monotonically decreasing eval loss across all 8 checkpoints `1.2202 -> 1.0800`).
 
-## Choosing between `Kuroshio-2` and `Kuroshio-2-Unhedged` / 兩版選擇建議
+## Choosing between `Kuroshio-2` and `Kuroshio-2-Unhedged`
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/kuroshio2-edition-guide-dark.png">
@@ -158,7 +190,7 @@ Local scores were measured on the `34.19 GiB` Hybrid-Q4-MLX checkpoint (Splash +
 - Choose **`Kuroshio-2` (this repository)** as the default edition for media fact-checking, news desks, East Asian history and policy research, enterprise RAG, agents, tool calling (`clean30 HIGH 22/30`, `dsh10 6/10`), explicit acknowledgment of unavailable information (`facts50 HIGH 80.0%`), higher BF16 `IFEval-2048` (`81.33%`), and the highest held-out `n1h2-blind` accuracy (`80.0%`).
 - Choose **[`Kuroshio-2-Unhedged`](https://huggingface.co/DadoKingdomLab/Kuroshio-2-Unhedged-MLX)** for standalone offline chat and reasoning without tools when you want fewer disclaimer prefixes (`IFEval startend +10.5pp` vs official base), more direct answers to contested political questions (`political-20 HIGH 16/20` / `20/20` neutral; `Confirm-60` A `41/60`), and a slight MLX reasoning edge (`MMLU-Pro 280 83.21%`, `general30 HIGH 30/30`), while retaining `0/12` sycophancy reversals and `97.0%` `JBB` harmful refusal (`0/100` harm). If you specifically need a guardrail-stripped red-teaming model, use `OpenUncensored` or a Heretic build instead.
 
-## Quickstart (Apple Silicon) / 快速上手
+## Quickstart (Apple Silicon)
 
 ### Option A: Splash + DFlash2 (`~140 tok/s`, up to `1M` Context)
 
@@ -196,7 +228,7 @@ python -m mlx_vlm.generate \
   --max-tokens 512 --temp 0.2
 ```
 
-## Security and local endpoint check / 離線隱私與部署檢查
+## Security and local endpoint check
 
 This repository distributes model weights in `.safetensors` format. Use `SHA256SUMS` to verify file integrity. The inference server can listen on `127.0.0.1`; verify any `0 bytes` outbound-traffic requirement separately at the operating-system or network level. Run our Python 3 standard-library check script ([`tools/verify_kuroshio.py`](https://github.com/aeopress/kuroshio-2/blob/main/tools/verify_kuroshio.py)) against your local endpoint (the Splash quickstart and the example below both use port `8000`; adjust the port if your server uses a different one):
 
@@ -206,13 +238,13 @@ python3 verify_kuroshio.py --api-base http://127.0.0.1:8000/v1 --json audit_rece
 
 When deploying with external agentic tools (shell, HTTP, or file access), enforce OS/container sandboxing, egress allowlists, and human-in-the-loop confirmation at the application layer rather than relying solely on prompt-level compliance.
 
-## Known limitations and evaluation confidentiality / 已知限制與評測保密
+## Known limitations and evaluation confidentiality
 
 1. **Tool-calling temperature**: For 40K-context multi-tool sessions, keep `temperature` between `0.0` and `0.3` and attach a concise tool-routing system instruction to reduce tool-selection errors.
 2. **Memory footprint**: `34.19 GiB` MLX requires at least `48 GB` unified memory (`QWEN4_ENGRAM_RESIDENT=0`, `QWEN4_KV_FORMAT=nvfp4` for short/medium context), `64 GB+` recommended for daily multimodal use, and `96-128 GB` for `1M` context. Users on `36 GB` Macs or `24 GB` NVIDIA GPUs should use [`DadoKingdomLab/Kuroshio-2-GGUF`](https://huggingface.co/DadoKingdomLab/Kuroshio-2-GGUF).
 3. **Evaluation integrity**: Only aggregate scores and methodology are published; the 20 blind holdout terms, frozen evaluation prompts, and training JSONL datasets are kept private to prevent benchmark contamination.
 
-## Upstream provenance and tiered license / 上游歸屬與分層授權聲明
+## Upstream provenance and tiered license
 
 - **Model weights in this Hugging Face repository**: Licensed under the standard, OSI-approved **`Apache-2.0`** license with upstream licensing preserved to simplify license review under existing enterprise policies.
 - **Companion GitHub documentation, blind A/B comparison, check script, and whitepapers ([`aeopress/kuroshio-2`](https://github.com/aeopress/kuroshio-2))**: Licensed under **`Apache-2.0-NoClaude` (`Apache-2.0-NC`)**, permitting free commercial use worldwide subject to the Anthropic exclusions and other conditions in Section 10 of the GitHub `LICENSE` (`NC` means No Claude, not Non-Commercial).
