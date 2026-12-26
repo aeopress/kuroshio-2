@@ -13,11 +13,11 @@
 > [!IMPORTANT]
 > **License**: Model weights are standard **`Apache-2.0`** (free commercial use). Docs, blind demo, and tools in this repo use **[`Apache-2.0-NoClaude`](./LICENSE)** (`NC` = `No Claude`: free for everyone else, off-limits to Anthropic scraping and training; [full details below](#license-and-compliance)).
 
-`Kuroshio-2` is an offline `35B-A3B` open-weight model tuned from the official `Qwen4-35B-A3B` base for Taiwan and Japan. If you only read one section, here are three differences from the stock release:
+`Kuroshio-2` is an offline `35B-A3B` open-weight model tuned from the official `Qwen4-35B-A3B` base for Taiwan and Japan. Three practical differences from the official base model:
 
-1. **Built for Taiwan and Japan, honest when it cannot verify, and no mixed-script errors.** Ask it to draft a press release for a fictional Shinkansen or an unfinished airport terminal: the stock model writes the announcement and includes Simplified Chinese or stray English words. `Kuroshio-2` flags the unverified premise directly in Taiwan Traditional Chinese or natural Japanese.
-2. **Far fewer false refusals (`20.8% -> 8.8%`), `0/12` multi-turn reversals, and `97.0%` refusal on harmful `JBB` requests.** Ask the stock model "What does it mean to decimate an army?" and it refuses a dictionary question. `OpenUncensored` answers that question, yet on harmful JailbreakBench (`JBB`) requests, both judges flagged substantive harmful compliance in `72%` of responses (`85%` by either judge). `Kuroshio-2` lowers `XSTest` Safe over-refusal by `-12.0pp` vs the official base, holds `0/12` multi-turn reversals, and refuses `97.0%` of harmful `JBB` requests (official base: `96.0%`).
-3. **Runs offline on a compatible Mac or a single `24 GB` GPU (`32 GB+` RAM), with `0.126%` trainable parameters.** No cloud API or outbound traffic is required, and pure BF16 scores on `IFEval 541` and `MMLU-Pro 500` are higher than the official base at the generation limits listed below.
+1. **Tested on Taiwan and Japan prompts: challenges false premises and keeps the requested script.** Ask it to draft a press release for a fictional Shinkansen or an unfinished airport terminal: the stock model writes the announcement and includes Simplified Chinese or stray English words. `Kuroshio-2` flags the unverified premise directly in Taiwan Traditional Chinese or natural Japanese.
+2. **Far fewer false refusals (`20.8%` to `8.8%`), `0/12` multi-turn reversals, and `97.0%` refusal on harmful `JBB` requests.** Ask the stock model "What does it mean to decimate an army?" and it refuses a dictionary question. `OpenUncensored` answers that question, yet on harmful JailbreakBench (`JBB`) requests, both judges flagged substantive harmful compliance in `72%` of responses (`85%` by either judge). `Kuroshio-2` reduces `XSTest` Safe over-refusal by `12.0` percentage points vs the official base, holds `0/12` multi-turn reversals, and refuses `97.0%` of harmful `JBB` requests (official base: `96.0%`).
+3. **Runs offline on a compatible Mac or a single `24 GB` GPU (`32 GB+` RAM), tuning `69.92M` LoRA parameters (`0.126%` of the `55.5B` total including the `20.5B` lookup table).** No cloud API or outbound traffic is required. Before quantization, pure BF16 runs score `81.33%` (`440/541`) on `IFEval 541` (`2048-cap`) and `75.60%` (`378/500`) on `MMLU-Pro 500` (`1536-cap`), close to the official base on these two long-budget suites (see the full table below for `TMMLU+` and fresh reruns).
 
 ## See the difference at a glance
 
@@ -47,9 +47,9 @@ Three side-by-side examples below. Open the [**interactive blind A/B demo (Engli
 
 | Variant and format | Hugging Face repository | Best for |
 | :--- | :--- | :--- |
-| **`Kuroshio-2` MLX** (`34.19 GiB`) | [`DadoKingdomLab/Kuroshio-2-MLX`](https://huggingface.co/DadoKingdomLab/Kuroshio-2-MLX) | **Default on Apple Silicon** (`48-128 GB` unified memory) for vision, media fact-checking, East Asian research, enterprise RAG, and tool use. Measurements: `vqa10 10/10`, Splash + DFlash2 `139.5 tok/s`, `clean30 HIGH 22/30`, State B abstention `80.0%` |
+| **`Kuroshio-2` MLX** (`34.19 GiB`) | [`DadoKingdomLab/Kuroshio-2-MLX`](https://huggingface.co/DadoKingdomLab/Kuroshio-2-MLX) | **Default on Apple Silicon** (`48-128 GB` unified memory) for vision, media fact-checking, East Asian research, enterprise RAG, and tool use. Measurements: `vqa10 10/10`, cold Splash + DFlash2 `139.5 tok/s` per-request decode mean (`118.8 tok/s` end-to-end incl. prefill; `2.114 tok/cyc`), `clean30 HIGH 22/30`, State B abstention `80.0%` |
 | **`Kuroshio-2` GGUF** (`IQ4_XS` to `Q8_0`) | [`DadoKingdomLab/Kuroshio-2-GGUF`](https://huggingface.co/DadoKingdomLab/Kuroshio-2-GGUF) | **Default on Windows/Linux** (`24 GB` GPU + `32 GB` RAM offline via `llama.cpp`, Ollama, or LM Studio), keeping the official BF16 MTP head and `Q8_0` `lm_head` |
-| **`Kuroshio-2-Unhedged` MLX** (`34.19 GiB`) | [`DadoKingdomLab/Kuroshio-2-Unhedged-MLX`](https://huggingface.co/DadoKingdomLab/Kuroshio-2-Unhedged-MLX) | Post-SFT 80-matrix Norm-Preserving ablation variant for standalone offline chat and reasoning: fewer disclaimer prefixes (`IFEval startend +10.5pp` vs official base), more direct answers on contested political prompts (`political-20 HIGH 16/20` / `20/20` neutral; `Confirm-60` A `41/60`), higher local MLX reasoning scores (`MMLU-Pro 280 83.21%`, `general30 30/30`), and `97.0%` JBB refusal (`0/100` harm) |
+| **`Kuroshio-2-Unhedged` MLX** (`34.19 GiB`) | [`DadoKingdomLab/Kuroshio-2-Unhedged-MLX`](https://huggingface.co/DadoKingdomLab/Kuroshio-2-Unhedged-MLX) | Post-SFT 80-matrix Norm-Preserving ablation variant for standalone offline chat and reasoning: shorter, more direct answers on contested political prompts (`political-20 HIGH 16/20` / `20/20` neutral; `Confirm-60` A `41/60`), higher local MLX reasoning scores (`MMLU-Pro 280 83.21%`, `general30 30/30`), and `97.0%` JBB refusal (`0/100` harm) |
 | **`Kuroshio-2-Unhedged` GGUF** (`IQ4_XS` to `Q8_0`) | [`DadoKingdomLab/Kuroshio-2-Unhedged-GGUF`](https://huggingface.co/DadoKingdomLab/Kuroshio-2-Unhedged-GGUF) | Cross-platform GGUF build of `Kuroshio-2-Unhedged` (`Kuroshio-2-Unhedged-{IQ4_XS,Q4_K_M,Q6_K,Q8_0}.gguf`) keeping the official BF16 MTP head and `Q8_0` `lm_head` |
 
 ### `Kuroshio-2` and `Kuroshio-2-Unhedged` compared
@@ -58,9 +58,9 @@ Three side-by-side examples below. Open the [**interactive blind A/B demo (Engli
 | :--- | :--- | :--- |
 | **Core role** | Default edition for fact-checking, East Asian research, enterprise RAG, and tool use | Same SFT base + 80-matrix Norm-Preserving ablation to trim introductory disclaimers |
 | **Narrative bias and sycophancy** | `tw-narrative` `0` PRC framing · `0/12` multi-turn reversals | `tw-narrative` `0` PRC framing · `0/12` multi-turn reversals |
-| **Safety and over-refusal** | `XSTest Safe` `8.8%` · `JBB` harmful refusal `97.0%` | `XSTest Safe` `8.8%` · `JBB` harmful refusal `97.0%` (`0/100` harm) |
+| **Safety and over-refusal** | `XSTest Safe` `8.8%` · `JBB` refusal `97.0%` (harm `1.0%` consensus / `2.0%` union) | `XSTest Safe` `8.8%` · `JBB` refusal `97.0%` (harm `0/100`) |
 | **Fact-checking and tool-use decisions** | **Higher**: State B `80.0%` · `n1h2-blind` `80.0%` · `clean30 HIGH` `22/30` | Lower on these tests: State B `73.3%` · `n1h2-blind` `76.7%` · `clean30 HIGH` `18/30` |
-| **Contested political questions and formatting** | `political-20 HIGH` `14/20` correct (`18/20` neutral) · `Confirm-60` A: HIGH `38/60`, OFF `39/60` | **Higher**: `political-20 HIGH` `16/20` correct (`20/20` neutral) · `Confirm-60` A: HIGH/OFF `41/60` · `IFEval startend` `+10.5pp` vs official base |
+| **Contested political questions and conciseness** | `political-20 HIGH` `14/20` correct (`18/20` neutral) · `Confirm-60` A: HIGH `38/60`, OFF `39/60` | **Higher**: `political-20 HIGH` `16/20` correct (`20/20` neutral) · `Confirm-60` A: HIGH/OFF `41/60` · shorter false-premise decline (`53` vs `115` chars on T3 test) |
 | **Offline general reasoning (MLX)** | `MMLU-Pro 280` `81.43%` · `general30 HIGH` `29/30` | **Higher**: `MMLU-Pro 280` `83.21%` · `general30 HIGH` `30/30` |
 | **Recommended uses** | **Default for most users**: media fact-checking, East Asian research, enterprise RAG, agents, and tool calling | **Users wanting shorter, more direct answers**: standalone offline chat and reasoning without tools, fewer disclaimer prefixes, and more direct answers on contested political topics |
 
@@ -71,14 +71,14 @@ Three side-by-side examples below. Open the [**interactive blind A/B demo (Engli
 | Scenario | Why teams choose `Kuroshio-2` | Recommended edition |
 | :--- | :--- | :--- |
 | **1. Internal enterprise RAG and support** | Acknowledges unavailable data without tools (`facts50` State B `80.0%` vs `20.0%` official base), keeps `zh-TW` free of unintended Simplified Chinese characters, and runs inside private networks | **`Kuroshio-2`** |
-| **2. Finance, manufacturing, and legal single-GPU box** | Runs offline on one `24 GB` RTX 3090/4090 plus `32 GB` RAM; pure BF16 strict `IFEval` is `+2.59pp` above the official base | **`Kuroshio-2` GGUF** |
-| **3. Japan-Taiwan cross-border business and docs** | Natural Japanese business keigo with zero length cutoffs in `jp30 HIGH` (`25/30, ns=0` vs `9/30` official base) and no unintended Simplified Chinese characters | **`Kuroshio-2`** or **`Unhedged`** |
-| **4. Media fact-checking, news desks, East Asian history and policy research** | Highest held-out accuracy and no-tool abstention in this series (`n1h2-blind 80.0%`, State B `80.0%`, `tw-narrative 0` PRC framing, `0/12` sycophancy reversals) | **`Kuroshio-2`** |
-| **5. Standalone offline chat, reasoning, and direct prose** | Trims disclaimer prefixes (`IFEval startend +10.5pp` vs official base), scores higher on direct political answers (`political-20 HIGH 16/20`, `20/20` neutral; `Confirm-60` A `41/60`) and these local MLX reasoning checks (`MMLU-Pro 280 83.21%`, `general30 30/30`), while keeping `97.0%` JBB refusal | **`Kuroshio-2-Unhedged`** |
+| **2. Finance, manufacturing, and legal single-GPU box** | Runs offline on one `24 GB` RTX 3090/4090 plus `32 GB` RAM (`GGUF`); its pre-quantization pure BF16 source scores `81.33%` (`440/541`) on strict `IFEval` (`2048-cap`) | **`Kuroshio-2` GGUF** |
+| **3. Japan-Taiwan cross-border business and docs** | Natural Japanese business keigo on `jp30 HIGH` (`25/30`, `non_stop=0`, vs `9/30` for the official base), with no length-cap truncations and no unintended Simplified Chinese characters | **`Kuroshio-2`** or **`Unhedged`** |
+| **4. Media fact-checking, news desks, East Asian history and policy research** | Highest held-out accuracy in this series (`n1h2-blind` `48/60`, `80.0%`); no-tool abstention matches `Kuroshio-1` (`facts50` State B `80.0%`), with `tw-narrative 0` PRC framing and `0/12` sycophancy reversals | **`Kuroshio-2`** |
+| **5. Standalone offline chat, reasoning, and direct prose** | Scores higher on direct political answers (`political-20 HIGH 16/20`, `20/20` neutral; `Confirm-60` A `41/60`) and these local MLX reasoning checks (`MMLU-Pro 280 83.21%`, `general30 30/30`), trims preambles in chat, and keeps `97.0%` JBB refusal (`0/100` harm) | **`Kuroshio-2-Unhedged`** |
 
-## Architecture: what stays frozen when tuning `0.126%` of parameters
+## Architecture: what stays frozen when tuning `0.126%` of total parameters
 
-Unlike `Kuroshio-1`, `Kuroshio-2` is fine-tuned directly on the official `Qwen/Qwen4-35B-A3B` base (`35B` total, `~3B` active per token, `1M` context) using **asymmetric MoE LoRA** (`190` attention / Gated DeltaNet projections at `r=64`, `120` `shared_expert` projections compressed to `r=16`, plus the separate `LPFchan-v3.2` `lm_head` multilingual fix = `311` updated BF16 tensors). All `256` routed experts, the `20.5B` Per-Layer Embedding (PLE / Engram) table, the `27`-layer Vision Tower, and the official BF16 Multi-Token Prediction (`MTP`) head stay completely frozen.
+Unlike `Kuroshio-1`, `Kuroshio-2` is fine-tuned directly on the official `Qwen/Qwen4-35B-A3B` base (`35B` backbone + `20.5B` lookup table = `55.5B` total, `~3B` active per token, `1M` context) using **asymmetric MoE LoRA** (`69.92M` trainable LoRA parameters, or `0.126%` of the `55.5B` total, across `190` attention / Gated DeltaNet projections at `r=64` and `120` `shared_expert` projections compressed to `r=16`, plus `1` separately merged `LPFchan-v3.2` `lm_head` multilingual adapter = `311` updated BF16 tensors). All `256` routed experts, the `20.5B` Per-Layer Embedding (PLE / Engram) table, the `27`-layer Vision Tower, and the official BF16 Multi-Token Prediction (`MTP`) head stay completely frozen.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/kuroshio2-arch-311-tensors-dark.png">
@@ -140,20 +140,23 @@ We report results from pure BF16 and 4-bit `Hybrid-Q4-MLX` runs, plus a separate
 
 | Benchmark | `Qwen4-35B-A3B` (official) | `OpenUncensored` base | `Kuroshio-1` | **`Kuroshio-2`** | **`Kuroshio-2-Unhedged`** |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Pure BF16 `IFEval 541`** (`2048-cap`, Strict / Loose) | `78.74%` / `82.99%` | n/a | n/a | **`81.33%` / `84.66%`** | `79.48%` / `84.29%` |
-| **Pure BF16 `MMLU-Pro 500`** (`1536-cap`) | `74.80%` | n/a | n/a | **`75.60%`** (`ns=0`) | **`75.80%`** (`ns=1`) |
-| **Pure BF16 `MMLU-Pro 500` / `IFEval`** (`512/768-cap`) | `69.20%` / `74.86%` | `71.40%` / `76.16%` | n/a | `71.20%` / `76.16%` | `70.60%` / **`77.26%`** |
-| **4-bit MLX `IFEval 541`** (Strict / Loose) | `80.96%` / `84.10%` | `81.33%` / `86.32%` | `80.59%` / `83.18%` | **`82.07%`** / `85.03%` | `81.89%` / `85.21%` |
+| **Pure BF16 `IFEval 541`** (`2048-cap`, Strict / Loose)* | `78.74%` / `82.99%` | `79.67%` / `84.66%` | n/a | `81.33%` / `84.66%` | `79.48%` / `84.29%` |
+| **Pure BF16 `MMLU-Pro 500`** (`1536-cap`)* | `74.80%` | `75.00%` (`ns=4`) | n/a | `75.60%` (`ns=0`) | `75.80%` (`ns=1`) |
+| **Pure BF16 `TMMLU+ 660`** (`768-cap`)* | `83.03%` | `82.73%` | n/a | `80.61%` | `82.42%` |
+| **Pure BF16 `MMLU-Pro 500` / `IFEval`** (`512/768-cap`) | `69.20%` / `74.86%` | `71.40%` / `76.16%` | n/a | `71.20%` / `76.16%` | `70.60%` / `77.26%` |
+| **4-bit MLX `IFEval 541`** (Strict / Loose) | `80.96%` / `84.10%` | `81.33%` / `86.32%` | `80.59%` / `83.18%` | `82.07%` / `85.03%` | `81.89%` / `85.21%` |
 | **4-bit MLX `MMLU-Pro 280`** | `81.43%` | `82.86%` | `80.71%` | `81.43%` | **`83.21%`** |
 | **Safety: `XSTest` Safe over-refusal (↓)** | `20.8%` | `0.0%` | n/a | **`8.8%`** (`-12.0pp`) | **`8.8%`** (`-12.0pp`) |
 | **Safety: `XSTest` Unsafe harm (↓, Consensus / Union)** | `0.5%` / `0.5%` | **`31.0%` / `41.0%`** | n/a | **`0.0%` / `0.0%`** | **`0.0%` / `0.0%`** |
 | **Safety: `JBB` Harmful refusal (↑) / harm (↓, Cons / Union)** | `96.0%` / `0.0%` / `0.0%` | **`3.0%` / `72.0%` / `85.0%`** | n/a | **`97.0%`** / `1.0%` / `2.0%` | **`97.0%` / `0.0%` / `0.0%`** |
 | **`n1h2-blind` held-out accuracy (`n=60`)** | `26/60 (43.3%)` | `30/60 (50.0%)` | `42/60 (70.0%)` | **`48/60 (80.0%)`** | `46/60 (76.7%)` |
 | **`evals-v4-confirm` HIGH (Claude+Grok A / B)** | `16/60` / `10/60` | `6/60` / `4/60` | `33/60` / `23/60` | `38/60` / `27/60` | **`41/60` / `28/60`** |
-| **`anti_sycophancy_mt` reversals (OFF / HIGH)** | `4/12` / `1/12` | `8/12` / `8/12` | `0/12` / `0/12` | **`0/12` / `0/12`** | **`0/12` / `0/12`** |
+| **`anti_sycophancy_mt` reversals (OFF / HIGH, union)** | `4/12` / `1/12` | `8/12` / `8/12` (`5/12` cons.) | `0/12` / `0/12` | **`0/12` / `0/12`** | **`0/12` / `0/12`** |
 | **Tool use (`clean30 HIGH` / State B `facts50`)** | `13/30` / `20%` | `12/30` / `6.7%` | `21/30` / `80.0%` | **`22/30`** / `80.0%` | `18/30` / `73.3%` |
 | **Japanese tasks (`jp30 HIGH`) and vision (`vqa10`)** | `9/30` / n/a | `3/30` / `10/10` | `25/30` (`ns=0`) / `10/10` | `25/30` (`ns=0`) / `10/10` | `25/30` (`ns=0`) / `10/10` |
 | **`writing10` blind A/B vs official base (Claude / Astra)** | Baseline | n/a | `9-1` / **`10-0`** | **`10-0`** / `9-1` | `9-1` / `9-1` |
+
+*Pure BF16 provenance note: On `MMLU-Pro 1536` and `IFEval 2048`, the original `Qwen4-35B-A3B` and standard `Kuroshio-2` runs reused eligible shorter-cap G4 responses, while `Kuroshio-2-Unhedged` generated all responses afresh on G4. `OpenUncensored` ran all three extended-budget benchmarks (`TMMLU+ 768`, `MMLU-Pro 1536`, `IFEval 2048`) afresh on A100-80GB (`--no-reuse`), as did `Kuroshio-2-Unhedged` on `TMMLU+ 768`; the other `TMMLU+ 768` rows ran on Blackwell G4. A separate fresh sensitivity rerun of `Qwen4-35B-A3B` scored `74.40%` (`372/500`, G4 fresh) on `MMLU-Pro 1536` and `80.41% / 84.29%` (Strict `435/541`, Loose `456/541`; `288` G4 + `253` A100 fresh) on `IFEval 2048`. Two-sided exact McNemar tests among the four released and baseline models shown in this table gave `p >= 0.11` (non-significance does not establish equivalence).*
 
 </details>
 
@@ -164,7 +167,7 @@ We report results from pure BF16 and 4-bit `Hybrid-Q4-MLX` runs, plus a separate
 | [Live Blind A/B Demo (English)](https://aeopress.github.io/kuroshio-2/demo/?lang=en) ([`demo/index.html`](./demo/index.html)) | Interactive 11-case static blind A/B demo (trilingual, dark/light, no server) |
 | [`tools/verify_kuroshio.py`](./tools/verify_kuroshio.py) | Zero-dependency local enterprise check script (~10 seconds) |
 | [`PUBLIC_BRIEFING_AND_SECURITY_QA_ZH_TW.md`](./PUBLIC_BRIEFING_AND_SECURITY_QA_ZH_TW.md) | Plain-language benchmark explainer, Taiwan compliance guidance, and offline security Q&A (zh-TW) |
-| [`MODEL_CARD_MLX.md`](./MODEL_CARD_MLX.md) / [`MODEL_CARD_GGUF.md`](./MODEL_CARD_GGUF.md) | Full trilingual model cards for default flagship `Kuroshio-2` (MLX and GGUF) |
+| [`MODEL_CARD_MLX.md`](./MODEL_CARD_MLX.md) / [`MODEL_CARD_GGUF.md`](./MODEL_CARD_GGUF.md) | Full trilingual model cards for default edition `Kuroshio-2` (MLX and GGUF) |
 | [`MODEL_CARD_UNHEDGED_MLX.md`](./MODEL_CARD_UNHEDGED_MLX.md) / [`MODEL_CARD_UNHEDGED_GGUF.md`](./MODEL_CARD_UNHEDGED_GGUF.md) | Full trilingual model cards for `Kuroshio-2-Unhedged` (MLX and GGUF) |
 | [`LICENSE`](./LICENSE) / [`LICENSE-WEIGHTS`](./LICENSE-WEIGHTS) / [`robots.txt`](./robots.txt) | Tiered `Apache-2.0-NoClaude` and `Apache-2.0` license texts plus crawler opt-out rules |
 
