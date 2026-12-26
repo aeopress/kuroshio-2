@@ -1,0 +1,21 @@
+# Kuroshio-2 GitHub Pages / Repository Crawler Policy
+# Commercial & research indexing welcome for everyone EXCEPT Anthropic, PBC and Affiliates
+# See LICENSE (Apache 2.0 + NO CLAUDE / Apache-2.0-NC)
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /
+
+User-agent: Claude-Web
+Disallow: /
+
+User-agent: Claude-User
+Disallow: /
+
+User-agent: Claude-SearchBot
+Disallow: /
+
+User-agent: *
+Allow: /
